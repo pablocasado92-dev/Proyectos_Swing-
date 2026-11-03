@@ -2,3 +2,15 @@
 /bin
 /lib
 /README.md
+
+# ========================================================
+# Antigravity Agent Workflow (Local Only - No Subir a Remoto)
+# ========================================================
+.agents/
+AGENTS.md
+GEMINI.md
+docs/brain.md
+docs/constitution.md
+specs/
+scripts/
+.idea/tools/
