@@ -8,6 +8,7 @@ import java.util.Random;
 // JUEGO PRINCIPAL
 public class RunAndHide extends JFrame {
 
+    private JPanel panelInicio;
     private JPanel escenario;
     private JPanel panelGameOver;
     private Jugador jugador;
@@ -41,15 +42,12 @@ public class RunAndHide extends JFrame {
         jugador = new Jugador(287, 320);
         escenario.add(jugador);
 
-        // Primer enemigo al comenzar la partida
-        Enemigo enemigoInicial = new Enemigo(100, 80);
-        enemigos.add(enemigoInicial);
-        escenario.add(enemigoInicial);
-
-        add(escenario, BorderLayout.CENTER);
-
-        // PANTALLA DE GAME OVER
+        // PANTALLAS DE INICIO Y GAME OVER
+        crearPanelInicio();
         crearPanelGameOver();
+
+        // Empezamos mostrando la pantalla de inicio
+        add(panelInicio, BorderLayout.CENTER);
 
         // INFORMACIÓN SUPERIOR (TIEMPO)
         etiquetaTiempo = new JLabel("Tiempo: 0 s");
@@ -87,15 +85,46 @@ public class RunAndHide extends JFrame {
         controles.add(panelFlechas);
         add(controles, BorderLayout.SOUTH);
 
+        // En la pantalla de inicio los botones de movimiento están desactivados
+        activarBotonesMovimiento(false);
+
         pack();
         setLocationRelativeTo(null);
-        setResizable(false);
 
-        // MOVIMIENTO AUTOMÁTICO Y COLISIONES (cada 20 ms)
+        // En la pantalla de inicio SÍ se permite redimensionar la ventana
+        setResizable(true);
+
+        // Temporizador preparado (se arranca al pulsar "Empezar a jugar")
         temporizador = new Timer(20, e -> actualizarJuego());
-        temporizador.start();
 
         setVisible(true);
+    }
+
+    private void crearPanelInicio() {
+        panelInicio = new JPanel();
+        panelInicio.setPreferredSize(new Dimension(ANCHO, ALTO));
+        panelInicio.setBackground(Color.BLACK);
+        panelInicio.setLayout(new GridBagLayout());
+
+        JPanel contenido = new JPanel();
+        contenido.setOpaque(false);
+        contenido.setLayout(new BoxLayout(contenido, BoxLayout.Y_AXIS));
+
+        JLabel titulo = new JLabel("RUN AND HIDE");
+        titulo.setForeground(Color.WHITE);
+        titulo.setFont(new Font("Arial", Font.BOLD, 36));
+        titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JButton btnEmpezar = new JButton("Empezar a jugar");
+        btnEmpezar.setFont(new Font("Arial", Font.BOLD, 16));
+        btnEmpezar.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnEmpezar.addActionListener(e -> iniciarPartida());
+
+        contenido.add(titulo);
+        contenido.add(Box.createVerticalStrut(20));
+        contenido.add(btnEmpezar);
+
+        panelInicio.add(contenido);
     }
 
     private void crearPanelGameOver() {
@@ -116,13 +145,73 @@ public class RunAndHide extends JFrame {
         JButton btnReiniciar = new JButton("Reiniciar");
         btnReiniciar.setFont(new Font("Arial", Font.BOLD, 16));
         btnReiniciar.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btnReiniciar.addActionListener(e -> reiniciarJuego());
+        btnReiniciar.addActionListener(e -> iniciarPartida());
+
+        JButton btnInicio = new JButton("Volver al inicio");
+        btnInicio.setFont(new Font("Arial", Font.PLAIN, 14));
+        btnInicio.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnInicio.addActionListener(e -> mostrarInicio());
 
         contenido.add(textoGameOver);
         contenido.add(Box.createVerticalStrut(20));
         contenido.add(btnReiniciar);
+        contenido.add(Box.createVerticalStrut(10));
+        contenido.add(btnInicio);
 
         panelGameOver.add(contenido);
+    }
+
+    private void iniciarPartida() {
+        // Durante el juego NO se permite redimensionar la ventana
+        setResizable(false);
+
+        segundos = 0;
+        contadorTicks = 0;
+        etiquetaTiempo.setText("Tiempo: 0 s");
+
+        remove(panelInicio);
+        remove(panelGameOver);
+        add(escenario, BorderLayout.CENTER);
+        revalidate();
+
+        int anchoActual = escenario.getWidth() > 0 ? escenario.getWidth() : ANCHO;
+        int altoActual = escenario.getHeight() > 0 ? escenario.getHeight() : ALTO;
+
+        // Limpiar enemigos anteriores
+        for (Enemigo enemigo : enemigos) {
+            escenario.remove(enemigo);
+        }
+        enemigos.clear();
+
+        // Colocar jugador centrado abajo y añadir 1 enemigo inicial
+        int jugadorX = Math.max(0, (anchoActual - jugador.getWidth()) / 2);
+        int jugadorY = Math.max(0, altoActual - 80);
+        jugador.setLocation(jugadorX, jugadorY);
+
+        int enemigoX = Math.min(100, Math.max(0, anchoActual - 60));
+        int enemigoY = Math.min(80, Math.max(0, altoActual - 60));
+        Enemigo enemigoInicial = new Enemigo(enemigoX, enemigoY);
+        enemigos.add(enemigoInicial);
+        escenario.add(enemigoInicial);
+
+        activarBotonesMovimiento(true);
+        repaint();
+
+        temporizador.start();
+    }
+
+    private void mostrarInicio() {
+        temporizador.stop();
+        activarBotonesMovimiento(false);
+
+        remove(escenario);
+        remove(panelGameOver);
+        add(panelInicio, BorderLayout.CENTER);
+
+        // En la pantalla de inicio se vuelve a permitir redimensionar
+        setResizable(true);
+        revalidate();
+        repaint();
     }
 
     private void agregarNuevoEnemigo() {
@@ -160,8 +249,8 @@ public class RunAndHide extends JFrame {
             segundos++;
             etiquetaTiempo.setText("Tiempo: " + segundos + " s");
 
-            // Cada 30 segundos aparece un enemigo nuevo
-            if (segundos % 30 == 0) {
+            // Cada 10 segundos aparece un enemigo nuevo
+            if (segundos % 10 == 0) {
                 agregarNuevoEnemigo();
             }
         }
@@ -188,31 +277,6 @@ public class RunAndHide extends JFrame {
         repaint();
     }
 
-    private void reiniciarJuego() {
-        segundos = 0;
-        contadorTicks = 0;
-        etiquetaTiempo.setText("Tiempo: 0 s");
-
-        // Limpiar enemigos anteriores y dejar solo 1 enemigo inicial
-        for (Enemigo enemigo : enemigos) {
-            escenario.remove(enemigo);
-        }
-        enemigos.clear();
-
-        jugador.setLocation(287, 320);
-        Enemigo enemigoInicial = new Enemigo(100, 80);
-        enemigos.add(enemigoInicial);
-        escenario.add(enemigoInicial);
-
-        remove(panelGameOver);
-        add(escenario, BorderLayout.CENTER);
-        activarBotonesMovimiento(true);
-        revalidate();
-        repaint();
-
-        temporizador.start();
-    }
-
     private void activarBotonesMovimiento(boolean activo) {
         btnIzquierda.setEnabled(activo);
         btnDerecha.setEnabled(activo);
@@ -224,4 +288,3 @@ public class RunAndHide extends JFrame {
         SwingUtilities.invokeLater(() -> new RunAndHide());
     }
 }
-
