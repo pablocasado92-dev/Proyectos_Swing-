@@ -4,7 +4,7 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
-import java.util.List;
+import java.util.List;  //comentario
 
 /**
  * Calculadora Avanzada en Java Swing.
