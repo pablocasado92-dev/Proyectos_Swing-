@@ -5,89 +5,8 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.Random;
 
-// COMPONENTE BASE
-class Personaje extends JLabel {
-
-    protected int velocidad = 5;
-
-    public Personaje(Color color, int x, int y, int ancho, int alto) {
-        super();
-        setOpaque(true);
-        setBackground(color);
-        setBounds(x, y, ancho, alto);
-    }
-
-    public void mover(int dx, int dy) {
-        setLocation(getX() + dx, getY() + dy);
-    }
-
-    public boolean colisionaCon(Personaje otro) {
-        return getBounds().intersects(otro.getBounds());
-    }
-}
-
-// JUGADOR: HEREDA DE PERSONAJE (CUADRADO ROJO, MITAD DE TAMAÑO QUE EL ENEMIGO: 25x25)
-class Jugador extends Personaje {
-
-    public Jugador(int x, int y) {
-        super(Color.RED, x, y, 25, 25);
-    }
-
-    public void moverIzquierda() {
-        int nuevoX = Math.max(0, getX() - velocidad * 4);
-        setLocation(nuevoX, getY());
-    }
-
-    public void moverDerecha(int anchoPanel) {
-        int maxX = Math.max(0, anchoPanel - getWidth());
-        int nuevoX = Math.min(maxX, getX() + velocidad * 4);
-        setLocation(nuevoX, getY());
-    }
-
-    public void moverArriba() {
-        int nuevoY = Math.max(0, getY() - velocidad * 4);
-        setLocation(getX(), nuevoY);
-    }
-
-    public void moverAbajo(int altoPanel) {
-        int maxY = Math.max(0, altoPanel - getHeight());
-        int nuevoY = Math.min(maxY, getY() + velocidad * 4);
-        setLocation(getX(), nuevoY);
-    }
-}
-
-// ENEMIGO: HEREDA DE PERSONAJE (CUADRADO AZUL CLARO DE 50x50)
-class Enemigo extends Personaje {
-
-    private static final Random ALEATORIO = new Random();
-    private int dx;
-    private int dy;
-
-    public Enemigo(int x, int y) {
-        super(Color.CYAN, x, y, 50, 50);
-
-        // Velocidad entre 2 y 4 píxeles y dirección aleatoria (+ o -) para cada eje
-        int velX = ALEATORIO.nextInt(3) + 2;
-        int velY = ALEATORIO.nextInt(3) + 2;
-        dx = ALEATORIO.nextBoolean() ? velX : -velX;
-        dy = ALEATORIO.nextBoolean() ? velY : -velY;
-    }
-
-    public void moverAutomaticamente(int ancho, int alto) {
-        mover(dx, dy);
-
-        if (getX() <= 0 || getX() + getWidth() >= ancho) {
-            dx = -dx;
-        }
-
-        if (getY() <= 0 || getY() + getHeight() >= alto) {
-            dy = -dy;
-        }
-    }
-}
-
 // JUEGO PRINCIPAL
-public class JuegoInvasores extends JFrame {
+public class RunAndHide extends JFrame {
 
     private JPanel escenario;
     private JPanel panelGameOver;
@@ -109,8 +28,8 @@ public class JuegoInvasores extends JFrame {
     private Random aleatorio = new Random();
     private Timer temporizador;
 
-    public JuegoInvasores() {
-        setTitle("Invasores");
+    public RunAndHide() {
+        setTitle("Run and Hide");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
@@ -241,8 +160,8 @@ public class JuegoInvasores extends JFrame {
             segundos++;
             etiquetaTiempo.setText("Tiempo: " + segundos + " s");
 
-            // Cada 10 segundos aparece un enemigo nuevo
-            if (segundos % 10 == 0) {
+            // Cada 30 segundos aparece un enemigo nuevo
+            if (segundos % 30 == 0) {
                 agregarNuevoEnemigo();
             }
         }
@@ -302,6 +221,7 @@ public class JuegoInvasores extends JFrame {
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new JuegoInvasores());
+        SwingUtilities.invokeLater(() -> new RunAndHide());
     }
 }
+
