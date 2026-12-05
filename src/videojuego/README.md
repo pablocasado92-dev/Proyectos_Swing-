@@ -1,17 +1,96 @@
+# Run and Hide — Videojuego en Java Swing
+
+Minijuego arcade de supervivencia desarrollado con **Java Swing**. Controlas a un cuadrado rojo (`25×25`) mediante una cruceta de botones en pantalla para esquivar a los enemigos de color cian (`50×50`) que rebotan por el escenario. Cada **10 segundos** aparece un enemigo nuevo y la partida termina si alguno te alcanza.
+
+---
+
+## Requisitos
+
+- **Java Development Kit (JDK)**: JDK 17 o superior (compilado y probado con **JDK 25**, `javac 25.0.5`).
+- No requiere librerías externas: utiliza únicamente las APIs estándar `javax.swing` y `java.awt`.
+
+---
+
+## Estructura del proyecto (`videojuego/`)
+
+Todo el código fuente, este documento y la documentación HTML generada conviven de forma autocontenida dentro de la carpeta `videojuego/`:
+
+```text
+videojuego/
+├── package-info.java   # Documentación Javadoc a nivel de paquete
+├── Personaje.java      # Clase base gráfica (JLabel) con movimiento y colisión
+├── Jugador.java        # Cuadrado rojo (25×25) controlado por el usuario
+├── Enemigo.java        # Cuadrado cian (50×50) autónomo con rebote aleatorio
+├── RunAndHide.java     # Ventana principal (JFrame), pantallas, controles y bucle Timer
+├── README.md           # Documentación del proyecto y guía didáctica paso a paso
+└── doc/                # Sitio HTML estático de Javadoc (100 % offline)
+    ├── index.html      # Página principal de la documentación API
+    └── ...
+```
+
+---
+
+## Compilación y ejecución
+
+Como todas las clases pertenecen a `package videojuego;`, debes compilar y ejecutar desde el **directorio padre** que contiene la carpeta `videojuego/` (por ejemplo, desde `src/` en este repositorio, o desde la carpeta donde copies `videojuego/` como proyecto aparte):
+
+### Compilar en una carpeta de salida local (`out`)
+
+```powershell
+# Desde la carpeta padre de videojuego/
+javac -encoding UTF-8 -d out videojuego/*.java
+```
+
+### Ejecutar el videojuego
+
+```powershell
+# Desde la carpeta padre de videojuego/
+java -cp out videojuego.RunAndHide
+```
+
+> Si trabajas desde la raíz del repositorio `Ejercicios-Swing`, puedes compilar en `bin` y ejecutar con:
+> ```powershell
+> javac -encoding UTF-8 -d bin src/videojuego/*.java
+> java -cp bin videojuego.RunAndHide
+> ```
+
+---
+
+## Documentación Javadoc (`doc/index.html`)
+
+La documentación HTML completa (incluyendo clases, constructores, atributos y métodos `private`, metadatos `@author` y `@version`, y funcionamiento **100 % offline** sin enlaces externos) ya está generada en [`doc/index.html`](doc/index.html).
+
+### Cómo abrirla
+
+- Abre el archivo `videojuego/doc/index.html` directamente en cualquier navegador web (doble clic o arrastrándolo al navegador).
+
+### Cómo regenerarla
+
+Si modificas los comentarios Javadoc del código fuente, puedes regenerar la carpeta `doc/` ejecutando el siguiente comando desde el directorio padre de `videojuego/` (por ejemplo `src/`):
+
+```powershell
+javadoc -locale es -d videojuego/doc -sourcepath . -private -author -version -encoding UTF-8 -docencoding UTF-8 -charset UTF-8 -windowtitle "Run and Hide - Documentación Javadoc" -doctitle "<h1>Run and Hide — Documentación Javadoc</h1>" videojuego
+```
+
+*(Desde la raíz del repositorio `Ejercicios-Swing`, sustituye `-d videojuego/doc -sourcepath .` por `-d src/videojuego/doc -sourcepath src`.)*
+
+---
+
 # Guía Didáctica: Cómo Construir el Videojuego *Run and Hide* con Java Swing
 
-Este documento explica paso a paso cómo está construido el videojuego **`RunAndHide`** y cómo funciona internamente cada herramienta de **Java Swing** utilizada. El objetivo es entender para qué sirve cada componente gráfico, cómo se organizan los paneles (*Layouts*), cómo funciona la animación con `Timer` y por qué está escrita cada línea de código.
+A continuación se explica paso a paso cómo está construido **`RunAndHide`** y cómo funciona internamente cada herramienta de **Java Swing** utilizada: para qué sirve cada componente gráfico, cómo se organizan los paneles (*Layouts*), cómo funciona la animación con `Timer` y qué hace cada clase del paquete.
 
 ---
 
 ## Arquitectura General del Juego
 
-El proyecto se divide en **4 clases** independientes dentro del paquete `videojuego`:
+El proyecto se divide en **4 clases** independientes y un archivo descriptivo de paquete (`package-info.java`) dentro del paquete `videojuego`:
 
-1. **`Personaje`** (`extends JLabel`): Clase base que representa cualquier cuadrado en pantalla (color, posición, tamaño, movimiento y colisión).
-2. **`Jugador`** (`extends Personaje`): El cuadrado rojo (`25x25`) controlado mediante los botones de dirección.
-3. **`Enemigo`** (`extends Personaje`): Los cuadrados azules (`50x50`) que se mueven solos en distintas diagonales y rebotan en las paredes.
-4. **`RunAndHide`** (`extends JFrame`): La ventana principal que une las pantallas (*Inicio*, *Juego* y *Game Over*), los botones de control y el reloj del juego (`javax.swing.Timer`).
+1. **`package-info.java`**: Describe el paquete `videojuego` en la portada del Javadoc generado.
+2. **`Personaje`** (`extends JLabel`): Clase base que representa cualquier cuadrado en pantalla (color, posición, tamaño, movimiento y colisión).
+3. **`Jugador`** (`extends Personaje`): El cuadrado rojo (`25x25`) controlado mediante los botones de dirección.
+4. **`Enemigo`** (`extends Personaje`): Los cuadrados cian (`50x50`) que se mueven solos en distintas diagonales y rebotan en las paredes.
+5. **`RunAndHide`** (`extends JFrame`): La ventana principal que une las pantallas (*Inicio*, *Juego* y *Game Over*), los botones de control y el reloj del juego (`javax.swing.Timer`).
 
 ---
 
@@ -29,44 +108,95 @@ En Swing no existe un componente llamado "Personaje" o "Cuadrado". Sin embargo, 
 
 ---
 
-### 1.1. Código completo comentado de `Personaje.java`
+### 1.0. Documentación de paquete: `package-info.java`
 
 ```java
-package videojuego; // Indica que esta clase pertenece al paquete (carpeta) videojuego
+/**
+ * Paquete que contiene las clases del videojuego de supervivencia <strong>Run and Hide</strong>,
+ * desarrollado con Java Swing.
+ *
+ * <p>El proyecto está organizado en cuatro clases principales independientes:</p>
+ * <ul>
+ *   <li>{@link videojuego.Personaje}: componente gráfico base que representa entidades rectangulares
+ *       con desplazamiento relativo y detección de colisiones.</li>
+ *   <li>{@link videojuego.Jugador}: entidad roja controlada por el usuario dentro de los límites
+ *       del escenario.</li>
+ *   <li>{@link videojuego.Enemigo}: entidad cian autónoma que se desplaza en diagonal y rebota
+ *       contra las paredes del escenario.</li>
+ *   <li>{@link videojuego.RunAndHide}: ventana principal ({@code JFrame}) que gestiona las pantallas
+ *       de inicio, juego y derrota, los controles y el bucle de animación.</li>
+ * </ul>
+ *
+ * @author Pablo Casado
+ * @version 1.0
+ */
+package videojuego;
+```
 
-import javax.swing.*; // Importa los componentes de Swing (como JLabel)
-import java.awt.*;    // Importa clases gráficas básicas (como Color y Rectangle)
+---
 
-// Personaje hereda de JLabel para poder añadirse a un panel y pintarse como un cuadrado
+### 1.1. Código completo con Javadoc de `Personaje.java`
+
+```java
+package videojuego;
+
+import javax.swing.*;
+import java.awt.*;
+
+/**
+ * Clase base gráfica que representa cualquier personaje o entidad rectangular del videojuego.
+ *
+ * <p>Extiende {@link javax.swing.JLabel} configurándose como un componente opaco con color de fondo,
+ * posición y tamaño propios, proporcionando además desplazamiento relativo y detección de colisiones
+ * mediante sus límites rectangulares.</p>
+ *
+ * @author Pablo Casado
+ * @version 1.0
+ * @see Jugador
+ * @see Enemigo
+ */
 public class Personaje extends JLabel {
 
-    // Velocidad base de desplazamiento (protected permite que Jugador y Enemigo la usen directamente)
+    /**
+     * Velocidad base de desplazamiento en píxeles empleada como referencia por las subclases.
+     */
     protected int velocidad = 5;
 
-    // Constructor: recibe el color del cuadrado, su posición inicial (x, y) y su tamaño (ancho, alto)
+    /**
+     * Crea un nuevo personaje rectangular visible en la posición y dimensiones indicadas.
+     *
+     * @param color color de relleno del rectángulo que representa al personaje
+     * @param x     coordenada horizontal inicial en píxeles respecto al contenedor
+     * @param y     coordenada vertical inicial en píxeles respecto al contenedor
+     * @param ancho anchura del personaje en píxeles
+     * @param alto  altura del personaje en píxeles
+     */
     public Personaje(Color color, int x, int y, int ancho, int alto) {
-        super(); // Llama al constructor vacío de la clase padre (JLabel)
-
-        // Hace que la etiqueta no sea transparente para que se vea su color de fondo
+        super();
+        // Obligatorio en JLabel para que se pinte el color de fondo
         setOpaque(true);
-
-        // Asigna el color de relleno del cuadrado (ej. rojo para el jugador, azul para el enemigo)
         setBackground(color);
-
-        // Coloca el componente en la coordenada (x, y) con las dimensiones (ancho, alto)
         setBounds(x, y, ancho, alto);
     }
 
-    // Desplaza el personaje sumando 'dx' píxeles en horizontal y 'dy' píxeles en vertical
+    /**
+     * Desplaza el personaje de forma relativa sumando incrementos a su posición actual.
+     *
+     * @param dx desplazamiento horizontal en píxeles (positivo hacia la derecha, negativo hacia la izquierda)
+     * @param dy desplazamiento vertical en píxeles (positivo hacia abajo, negativo hacia arriba)
+     */
     public void mover(int dx, int dy) {
-        // getX() y getY() leen la posición actual; setLocation() actualiza a la nueva posición
         setLocation(getX() + dx, getY() + dy);
     }
 
-    // Comprueba si este personaje está tocando a otro personaje
+    /**
+     * Comprueba si este personaje colisiona con otro comprobando la intersección de sus áreas.
+     *
+     * @param otro el otro personaje con el que se desea comprobar la colisión
+     * @return {@code true} si los rectángulos delimitadores de ambos personajes se solapan;
+     *         {@code false} en caso contrario
+     */
     public boolean colisionaCon(Personaje otro) {
-        // getBounds() devuelve el rectángulo (x, y, ancho, alto) de cada personaje
-        // intersects() devuelve true si ambos rectángulos se solapan en algún punto
         return getBounds().intersects(otro.getBounds());
     }
 }
@@ -74,57 +204,78 @@ public class Personaje extends JLabel {
 
 ---
 
-### 1.2. Código completo comentado de `Jugador.java`
+### 1.2. Código completo con Javadoc de `Jugador.java`
 
 El jugador hereda de `Personaje`, fija su color en **rojo (`Color.RED`)** y su tamaño en **`25x25` píxeles** (la mitad que el enemigo). Además, controla que al pulsar los botones nunca se salga por fuera de los bordes del escenario usando `Math.max` y `Math.min`.
 
 ```java
-package videojuego; // Mismo paquete para que pueda ver la clase Personaje
+package videojuego;
 
-import java.awt.*; // Necesario para usar la constante Color.RED
+import java.awt.*;
 
-// Jugador hereda todos los atributos y métodos de Personaje (y por tanto también de JLabel)
+/**
+ * Representa al personaje controlado por el jugador dentro del escenario.
+ *
+ * <p>Se muestra como un cuadrado rojo ({@link java.awt.Color#RED}) de 25x25 píxeles,
+ * la mitad de tamaño que un {@link Enemigo}, y restringe cada movimiento a los
+ * límites visibles del panel de juego.</p>
+ *
+ * @author Pablo Casado
+ * @version 1.0
+ * @see Personaje
+ * @see RunAndHide
+ */
 public class Jugador extends Personaje {
 
-    // Constructor del jugador: solo pide la posición inicial (x, y)
+    /**
+     * Crea al jugador en la posición inicial indicada con tamaño fijo de 25x25 píxeles y color rojo.
+     *
+     * @param x coordenada horizontal inicial en píxeles
+     * @param y coordenada vertical inicial en píxeles
+     */
     public Jugador(int x, int y) {
-        // Llama al constructor de Personaje pasándole Color.RED y tamaño 25x25 (mitad del enemigo)
         super(Color.RED, x, y, 25, 25);
     }
 
-    // Mueve el jugador hacia la izquierda sin salirse del borde izquierdo (x = 0)
+    /**
+     * Desplaza al jugador hacia la izquierda una distancia fija ({@code velocidad * 4}, 20 píxeles),
+     * impidiendo que sobrepase el borde izquierdo del escenario ({@code x = 0}).
+     */
     public void moverIzquierda() {
-        // Resta (velocidad * 4 = 20 píxeles) a la X actual, pero Math.max impide que baje de 0
         int nuevoX = Math.max(0, getX() - velocidad * 4);
-        // Actualiza la posición cambiando X y manteniendo la misma Y
         setLocation(nuevoX, getY());
     }
 
-    // Mueve el jugador hacia la derecha sin salirse del ancho del escenario
+    /**
+     * Desplaza al jugador hacia la derecha una distancia fija ({@code velocidad * 4}, 20 píxeles),
+     * impidiendo que sobrepase el borde derecho del panel contenedor.
+     *
+     * @param anchoPanel anchura actual del escenario en píxeles
+     */
     public void moverDerecha(int anchoPanel) {
-        // La coordenada X máxima permitida es el ancho del panel menos el ancho del propio jugador
         int maxX = Math.max(0, anchoPanel - getWidth());
-        // Suma 20 píxeles a X, pero Math.min impide que supere el borde derecho (maxX)
         int nuevoX = Math.min(maxX, getX() + velocidad * 4);
-        // Mueve el jugador a la nueva X mantendo su Y actual
         setLocation(nuevoX, getY());
     }
 
-    // Mueve el jugador hacia arriba sin salirse del borde superior (y = 0)
+    /**
+     * Desplaza al jugador hacia arriba una distancia fija ({@code velocidad * 4}, 20 píxeles),
+     * impidiendo que sobrepase el borde superior del escenario ({@code y = 0}).
+     */
     public void moverArriba() {
-        // En Swing, Y = 0 está arriba del todo, así que subir significa restar a Y
         int nuevoY = Math.max(0, getY() - velocidad * 4);
-        // Mantiene la misma X y aplica la nueva Y
         setLocation(getX(), nuevoY);
     }
 
-    // Mueve el jugador hacia abajo sin salirse del borde inferior del escenario
+    /**
+     * Desplaza al jugador hacia abajo una distancia fija ({@code velocidad * 4}, 20 píxeles),
+     * impidiendo que sobrepase el borde inferior del panel contenedor.
+     *
+     * @param altoPanel altura actual del escenario en píxeles
+     */
     public void moverAbajo(int altoPanel) {
-        // En Swing, Y crece hacia abajo; el límite es el alto del panel menos el alto del jugador
         int maxY = Math.max(0, altoPanel - getHeight());
-        // Suma 20 píxeles a Y sin pasar de maxY
         int nuevoY = Math.min(maxY, getY() + velocidad * 4);
-        // Mantiene la misma X y aplica la nueva Y
         setLocation(getX(), nuevoY);
     }
 }
@@ -132,53 +283,80 @@ public class Jugador extends Personaje {
 
 ---
 
-### 1.3. Código completo comentado de `Enemigo.java`
+### 1.3. Código completo con Javadoc de `Enemigo.java`
 
 Cada enemigo hereda de `Personaje`, mide **`50x50` píxeles** y al crearse elige al azar su velocidad (`2`, `3` o `4` píxeles por fotograma) y su sentido (`+` o `-`) tanto en horizontal (`dx`) como en vertical (`dy`). Cuando toca una pared del escenario, invierte el signo de `dx` o `dy` para rebotar.
 
 ```java
-package videojuego; // Paquete del proyecto
+package videojuego;
 
-import java.awt.*;       // Para usar Color.CYAN
-import java.util.Random; // Para generar velocidades y direcciones aleatorias
+import java.awt.*;
+import java.util.Random;
 
-// Enemigo también hereda de Personaje
+/**
+ * Representa un enemigo autónomo del videojuego que se desplaza de forma continua y rebota
+ * contra los bordes del escenario.
+ *
+ * <p>Se muestra como un cuadrado de color cian ({@link java.awt.Color#CYAN}) de 50x50 píxeles.
+ * Al instanciarse elige de manera aleatoria su velocidad por eje (entre 2 y 4 píxeles por
+ * fotograma) y su sentido inicial de movimiento.</p>
+ *
+ * @author Pablo Casado
+ * @version 1.0
+ * @see Personaje
+ * @see RunAndHide
+ */
 public class Enemigo extends Personaje {
 
-    // Generador de números aleatorios compartido para elegir velocidad y dirección al nacer
+    /**
+     * Generador de números aleatorios compartido para inicializar la velocidad y el sentido de cada enemigo.
+     */
     private static final Random ALEATORIO = new Random();
 
-    // Cuántos píxeles se mueve el enemigo en horizontal (dx) y en vertical (dy) en cada paso
+    /**
+     * Desplazamiento horizontal en píxeles aplicado en cada fotograma (positivo derecha, negativo izquierda).
+     */
     private int dx;
+
+    /**
+     * Desplazamiento vertical en píxeles aplicado en cada fotograma (positivo abajo, negativo arriba).
+     */
     private int dy;
 
-    // Constructor: crea un enemigo de 50x50 en la posición (x, y) con una dirección aleatoria
+    /**
+     * Crea un nuevo enemigo de 50x50 píxeles en la posición indicada con velocidad y dirección aleatorias.
+     *
+     * @param x coordenada horizontal inicial en píxeles
+     * @param y coordenada vertical inicial en píxeles
+     */
     public Enemigo(int x, int y) {
-        // Llama al constructor de Personaje con color azul claro (CYAN) y tamaño 50x50
         super(Color.CYAN, x, y, 50, 50);
 
-        // nextInt(3) da 0, 1 o 2; al sumar 2 obtenemos una velocidad de 2, 3 o 4 píxeles
+        // Velocidad entre 2 y 4 píxeles y dirección aleatoria (+ o -) para cada eje
         int velX = ALEATORIO.nextInt(3) + 2;
         int velY = ALEATORIO.nextInt(3) + 2;
-
-        // nextBoolean() decide al 50% si empieza moviéndose en sentido positivo (+) o negativo (-)
         dx = ALEATORIO.nextBoolean() ? velX : -velX;
         dy = ALEATORIO.nextBoolean() ? velY : -velY;
     }
 
-    // Mueve al enemigo un paso y comprueba si debe rebotar contra las paredes del escenario
+    /**
+     * Avanza un paso según su vector de velocidad {@code (dx, dy)} e invierte el sentido en el eje
+     * correspondiente cuando alcanza o supera alguno de los bordes del escenario.
+     *
+     * @param ancho anchura del escenario en píxeles para controlar el rebote horizontal
+     * @param alto  altura del escenario en píxeles para controlar el rebote vertical
+     */
     public void moverAutomaticamente(int ancho, int alto) {
-        // Avanza sumando dx a X y dy a Y (método heredado de Personaje)
         mover(dx, dy);
 
-        // Si toca o sobrepasa la pared izquierda (<= 0) o la pared derecha (>= ancho)
+        // Rebote contra las paredes izquierda y derecha
         if (getX() <= 0 || getX() + getWidth() >= ancho) {
-            dx = -dx; // Invierte el sentido horizontal para que rebote
+            dx = -dx;
         }
 
-        // Si toca o sobrepasa el techo (<= 0) o el suelo (>= alto)
+        // Rebote contra los bordes superior e inferior
         if (getY() <= 0 || getY() + getHeight() >= alto) {
-            dy = -dy; // Invierte el sentido vertical para que rebote
+            dy = -dy;
         }
     }
 }
@@ -222,215 +400,247 @@ La clase principal `RunAndHide` hereda de **`JFrame`** (la ventana de toda aplic
 
 ---
 
-## Paso 4: Código Completo Comentado de `RunAndHide.java`
+## Paso 4: Código Completo con Javadoc de `RunAndHide.java`
 
 ```java
-package videojuego; // Paquete donde se encuentran todas las clases del juego
+package videojuego;
 
-import javax.swing.*;       // Importa JFrame, JPanel, JLabel, JButton, Timer, Box, BoxLayout, SwingUtilities...
-import java.awt.*;          // Importa BorderLayout, GridLayout, FlowLayout, GridBagLayout, Color, Font, Dimension...
-import java.util.ArrayList; // Importa ArrayList para guardar una lista dinámica de enemigos
-import java.util.Random;    // Importa Random para colocar nuevos enemigos en posiciones aleatorias
+import javax.swing.*;
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.Random;
 
-// La clase principal hereda de JFrame, por lo que un objeto RunAndHide ES una ventana de escritorio
+/**
+ * Ventana principal y controlador general del videojuego <strong>Run and Hide</strong> en Java Swing.
+ *
+ * <p>Gestiona la transición entre las tres pantallas centrales ({@code panelInicio}, {@code escenario}
+ * y {@code panelGameOver}), la barra superior de tiempo sobrevivido, la cruceta inferior de botones
+ * direccionales, el bucle de juego mediante un {@link javax.swing.Timer} de 20 ms, la aparición
+ * progresiva de nuevos enemigos cada 10 segundos y la detección de colisiones.</p>
+ *
+ * @author Pablo Casado
+ * @version 1.0
+ * @see Jugador
+ * @see Enemigo
+ * @see Personaje
+ */
 public class RunAndHide extends JFrame {
 
-    // Los 3 paneles principales que se turnan en el centro de la ventana según el estado del juego
-    private JPanel panelInicio;   // Pantalla inicial con el título y el botón "Empezar a jugar"
-    private JPanel escenario;     // Pantalla negra donde se mueven el jugador y los enemigos
-    private JPanel panelGameOver; // Pantalla final cuando un enemigo toca al jugador
+    /**
+     * Panel de bienvenida que muestra el título del juego y el botón para iniciar la partida.
+     */
+    private JPanel panelInicio;
 
-    // Referencia al cuadrado rojo del jugador
+    /**
+     * Panel central de juego con posicionamiento libre ({@code null} layout) donde se mueven
+     * el jugador y los enemigos.
+     */
+    private JPanel escenario;
+
+    /**
+     * Panel de fin de partida mostrado al producirse una colisión, con opciones de reinicio o regreso al inicio.
+     */
+    private JPanel panelGameOver;
+
+    /**
+     * Instancia del jugador controlada mediante la cruceta de botones.
+     */
     private Jugador jugador;
 
-    // Lista que almacena todos los enemigos activos en la partida (empieza con 1 y sube cada 10 s)
+    /**
+     * Lista dinámica de todos los enemigos activos en la partida actual.
+     */
     private ArrayList<Enemigo> enemigos = new ArrayList<>();
 
-    // Etiqueta superior que muestra el texto "Tiempo: X s"
+    /**
+     * Etiqueta superior que indica el tiempo de supervivencia acumulado en segundos.
+     */
     private JLabel etiquetaTiempo;
 
-    // Los 4 botones de control (los guardamos como atributos para poder activarlos/desactivarlos)
+    /**
+     * Botón de control direccional para mover al jugador hacia la izquierda.
+     */
     private JButton btnIzquierda;
+
+    /**
+     * Botón de control direccional para mover al jugador hacia la derecha.
+     */
     private JButton btnDerecha;
+
+    /**
+     * Botón de control direccional para mover al jugador hacia arriba.
+     */
     private JButton btnArriba;
+
+    /**
+     * Botón de control direccional para mover al jugador hacia abajo.
+     */
     private JButton btnAbajo;
 
-    // Variables para medir el tiempo de supervivencia
-    private int segundos = 0;      // Segundos totales aguantados en la partida actual
-    private int contadorTicks = 0; // Cuenta cuántas veces ha saltado el Timer de 20 ms (50 veces = 1 s)
+    /**
+     * Segundos completos transcurridos durante la partida en curso.
+     */
+    private int segundos = 0;
 
-    // Tamaño inicial por defecto para el área central del juego (600x400 píxeles)
+    /**
+     * Contador de ticks del temporizador de 20 ms (cada 50 ticks equivalen a 1 segundo).
+     */
+    private int contadorTicks = 0;
+
+    /**
+     * Anchura inicial preferida en píxeles para el área central de la ventana.
+     */
     private final int ANCHO = 600;
+
+    /**
+     * Altura inicial preferida en píxeles para el área central de la ventana.
+     */
     private final int ALTO = 400;
 
-    // Generador aleatorio para decidir dónde aparecen los enemigos nuevos cada 10 segundos
+    /**
+     * Generador aleatorio usado para elegir las coordenadas de aparición de nuevos enemigos.
+     */
     private Random aleatorio = new Random();
 
-    // Reloj de Swing que ejecuta la animación cada 20 milisegundos
+    /**
+     * Temporizador de Swing que ejecuta {@link #actualizarJuego()} cada 20 milisegundos.
+     */
     private Timer temporizador;
 
-    // Constructor: configura la ventana y todos sus componentes al arrancar el programa
+    /**
+     * Construye e inicializa la ventana principal del juego, configurando el diseño general,
+     * las pantallas de inicio y derrota, la barra de tiempo, la cruceta de controles y el temporizador.
+     */
     public RunAndHide() {
-        // Título que aparece en la barra superior de la ventana del sistema operativo
         setTitle("Run and Hide");
-
-        // Indica que el programa debe finalizar por completo cuando el usuario cierre la ventana (la 'X')
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-        // Divide la ventana en zonas: NORTH (tiempo), CENTER (pantallas) y SOUTH (botones)
         setLayout(new BorderLayout());
 
-        // ================= 1. CREACIÓN DEL ESCENARIO DE JUEGO =================
-        // Pasamos 'null' al constructor de JPanel para desactivar el diseño automático y usar coordenadas (x, y)
+        // ESCENARIO DE JUEGO
         escenario = new JPanel(null);
-        // Fija el tamaño inicial preferido del escenario en 600x400 píxeles
         escenario.setPreferredSize(new Dimension(ANCHO, ALTO));
-        // Pinta el fondo del escenario de color negro
         escenario.setBackground(Color.BLACK);
 
-        // Crea al jugador en su posición inicial y lo añade dentro del escenario
         jugador = new Jugador(287, 320);
         escenario.add(jugador);
 
-        // ================= 2. CREACIÓN DE PANTALLAS DE INICIO Y GAME OVER =================
-        // Llamamos a dos métodos auxiliares para construir ambos paneles y dejarlos listos en memoria
+        // PANTALLAS DE INICIO Y GAME OVER
         crearPanelInicio();
         crearPanelGameOver();
 
-        // Al abrir el programa, colocamos primero la pantalla de inicio en el centro de la ventana
+        // Empezamos mostrando la pantalla de inicio
         add(panelInicio, BorderLayout.CENTER);
 
-        // ================= 3. BARRA DE INFORMACIÓN SUPERIOR (TIEMPO) =================
-        // Crea la etiqueta con el texto inicial de 0 segundos
+        // INFORMACIÓN SUPERIOR (TIEMPO)
         etiquetaTiempo = new JLabel("Tiempo: 0 s");
-        // Color de la letra: blanco
         etiquetaTiempo.setForeground(Color.WHITE);
-        // Color del fondo de la barra: gris oscuro
         etiquetaTiempo.setBackground(Color.DARK_GRAY);
-        // Obligatorio en JLabel para que se pinte el color de fondo gris oscuro
         etiquetaTiempo.setOpaque(true);
-        // Fuente Arial en negrita (BOLD) de tamaño 18 puntos
         etiquetaTiempo.setFont(new Font("Arial", Font.BOLD, 18));
-        // Centra el texto horizontalmente dentro de la barra superior
         etiquetaTiempo.setHorizontalAlignment(SwingConstants.CENTER);
-        // Coloca esta etiqueta en la parte norte (arriba) del BorderLayout de la ventana
         add(etiquetaTiempo, BorderLayout.NORTH);
 
-        // ================= 4. BOTONES DE MOVIMIENTO (CRUCETA EN EL SUR) =================
-        // Panel contenedor con FlowLayout para que la cruceta de botones quede centrada y con su tamaño natural
+        // BOTONES DE MOVIMIENTO (DISPUESTOS COMO LAS FLECHAS DEL TECLADO)
         JPanel controles = new JPanel(new FlowLayout());
-        // Cuadrícula de 2 filas y 3 columnas, con 5 píxeles de margen horizontal y vertical entre botones
         JPanel panelFlechas = new JPanel(new GridLayout(2, 3, 5, 5));
 
-        // Creación de los 4 botones con las flechas como texto
         btnIzquierda = new JButton("←");
         btnDerecha = new JButton("→");
         btnArriba = new JButton("↑");
         btnAbajo = new JButton("↓");
 
-        // Conectamos cada botón con el método correspondiente del jugador mediante expresiones lambda (e -> ...)
         btnIzquierda.addActionListener(e -> jugador.moverIzquierda());
         btnDerecha.addActionListener(e -> jugador.moverDerecha(escenario.getWidth()));
         btnArriba.addActionListener(e -> jugador.moverArriba());
         btnAbajo.addActionListener(e -> jugador.moverAbajo(escenario.getHeight()));
 
-        // Rellenamos la Fila 1 del GridLayout: [hueco vacío] [botón Arriba] [hueco vacío]
+        // Fila 1: [vacío] [↑] [vacío]
         panelFlechas.add(new JLabel(""));
         panelFlechas.add(btnArriba);
         panelFlechas.add(new JLabel(""));
 
-        // Rellenamos la Fila 2 del GridLayout: [botón Izquierda] [botón Abajo] [botón Derecha]
+        // Fila 2: [←] [↓] [→]
         panelFlechas.add(btnIzquierda);
         panelFlechas.add(btnAbajo);
         panelFlechas.add(btnDerecha);
 
-        // Metemos la cuadrícula de flechas dentro del panel 'controles' y este en la zona SOUTH (abajo)
         controles.add(panelFlechas);
         add(controles, BorderLayout.SOUTH);
 
-        // Mientras estamos en la pantalla de inicio, desactivamos los 4 botones de flecha
+        // En la pantalla de inicio los botones de movimiento están desactivados
         activarBotonesMovimiento(false);
 
-        // Ajusta el tamaño de la ventana automáticamente para que quepan todos sus paneles (NORTH, CENTER, SOUTH)
         pack();
-        // Centra la ventana en mitad de la pantalla del ordenador
         setLocationRelativeTo(null);
 
-        // En la pantalla de inicio permitimos que el usuario cambie el tamaño de la ventana con el ratón
+        // En la pantalla de inicio SÍ se permite redimensionar la ventana
         setResizable(true);
 
-        // Preparamos el Timer para que llame a actualizarJuego() cada 20 ms (aún no llamamos a start())
+        // Temporizador preparado (se arranca al pulsar "Empezar a jugar")
         temporizador = new Timer(20, e -> actualizarJuego());
 
-        // Hace visible la ventana en pantalla
         setVisible(true);
     }
 
-    // Construye el panel de bienvenida con el título y el botón "Empezar a jugar"
+    /**
+     * Construye el panel de bienvenida centrado con el título del juego y el botón de inicio.
+     */
     private void crearPanelInicio() {
         panelInicio = new JPanel();
         panelInicio.setPreferredSize(new Dimension(ANCHO, ALTO));
         panelInicio.setBackground(Color.BLACK);
-        // GridBagLayout sin restricciones adicionales coloca cualquier componente hijo justo en el centro
         panelInicio.setLayout(new GridBagLayout());
-
-        // Subpanel transparente para apilar el título encima del botón en vertical
-        JPanel contenido = new JPanel();
-        contenido.setOpaque(false); // Transparente para que se vea el fondo negro de panelInicio
-        contenido.setLayout(new BoxLayout(contenido, BoxLayout.Y_AXIS)); // Apilado vertical (eje Y)
-
-        // Título grande en color blanco
-        JLabel titulo = new JLabel("RUN AND HIDE");
-        titulo.setForeground(Color.WHITE);
-        titulo.setFont(new Font("Arial", Font.BOLD, 36));
-        titulo.setAlignmentX(Component.CENTER_ALIGNMENT); // Centrado respecto al BoxLayout
-
-        // Botón para comenzar la partida
-        JButton btnEmpezar = new JButton("Empezar a jugar");
-        btnEmpezar.setFont(new Font("Arial", Font.BOLD, 16));
-        btnEmpezar.setAlignmentX(Component.CENTER_ALIGNMENT);
-        // Al hacer clic, ejecuta iniciarPartida()
-        btnEmpezar.addActionListener(e -> iniciarPartida());
-
-        // Añadimos el título, un espacio vertical de 20 píxeles (VerticalStrut) y el botón
-        contenido.add(titulo);
-        contenido.add(Box.createVerticalStrut(20));
-        contenido.add(btnEmpezar);
-
-        // Añadimos la columna centrada al panel de inicio
-        panelInicio.add(contenido);
-    }
-
-    // Construye el panel de derrota con el texto "GAME OVER" y los botones "Reiniciar" y "Volver al inicio"
-    private void crearPanelGameOver() {
-        panelGameOver = new JPanel();
-        panelGameOver.setPreferredSize(new Dimension(ANCHO, ALTO));
-        panelGameOver.setBackground(Color.BLACK);
-        panelGameOver.setLayout(new GridBagLayout()); // Centra el bloque de contenido
 
         JPanel contenido = new JPanel();
         contenido.setOpaque(false);
         contenido.setLayout(new BoxLayout(contenido, BoxLayout.Y_AXIS));
 
-        // Texto principal de derrota en color rojo
+        JLabel titulo = new JLabel("RUN AND HIDE");
+        titulo.setForeground(Color.WHITE);
+        titulo.setFont(new Font("Arial", Font.BOLD, 36));
+        titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JButton btnEmpezar = new JButton("Empezar a jugar");
+        btnEmpezar.setFont(new Font("Arial", Font.BOLD, 16));
+        btnEmpezar.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnEmpezar.addActionListener(e -> iniciarPartida());
+
+        contenido.add(titulo);
+        contenido.add(Box.createVerticalStrut(20));
+        contenido.add(btnEmpezar);
+
+        panelInicio.add(contenido);
+    }
+
+    /**
+     * Construye el panel de derrota ({@code GAME OVER}) con los botones para reiniciar la partida
+     * o regresar a la pantalla principal.
+     */
+    private void crearPanelGameOver() {
+        panelGameOver = new JPanel();
+        panelGameOver.setPreferredSize(new Dimension(ANCHO, ALTO));
+        panelGameOver.setBackground(Color.BLACK);
+        panelGameOver.setLayout(new GridBagLayout());
+
+        JPanel contenido = new JPanel();
+        contenido.setOpaque(false);
+        contenido.setLayout(new BoxLayout(contenido, BoxLayout.Y_AXIS));
+
         JLabel textoGameOver = new JLabel("GAME OVER");
         textoGameOver.setForeground(Color.RED);
         textoGameOver.setFont(new Font("Arial", Font.BOLD, 40));
         textoGameOver.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Botón para volver a jugar inmediatamente con el tamaño de ventana actual
         JButton btnReiniciar = new JButton("Reiniciar");
         btnReiniciar.setFont(new Font("Arial", Font.BOLD, 16));
         btnReiniciar.setAlignmentX(Component.CENTER_ALIGNMENT);
         btnReiniciar.addActionListener(e -> iniciarPartida());
 
-        // Botón para regresar a la pantalla de inicio (donde sí se puede volver a redimensionar la ventana)
         JButton btnInicio = new JButton("Volver al inicio");
         btnInicio.setFont(new Font("Arial", Font.PLAIN, 14));
         btnInicio.setAlignmentX(Component.CENTER_ALIGNMENT);
         btnInicio.addActionListener(e -> mostrarInicio());
 
-        // Añadimos los elementos dejando huecos verticales entre ellos
         contenido.add(textoGameOver);
         contenido.add(Box.createVerticalStrut(20));
         contenido.add(btnReiniciar);
@@ -440,143 +650,152 @@ public class RunAndHide extends JFrame {
         panelGameOver.add(contenido);
     }
 
-    // Arranca o reinicia una partida pasando al escenario de juego
+    /**
+     * Prepara e inicia una partida nueva o reiniciada: bloquea el redimensionamiento de la ventana,
+     * reinicia los contadores, sustituye el panel central por el escenario, limpia enemigos previos,
+     * coloca al jugador y al primer enemigo, habilita los controles y arranca el temporizador.
+     */
     private void iniciarPartida() {
-        // Bloquea el tamaño de la ventana para que no se pueda redimensionar mientras se juega
+        // Durante el juego NO se permite redimensionar la ventana
         setResizable(false);
 
-        // Pone el marcador de tiempo a cero
         segundos = 0;
         contadorTicks = 0;
         etiquetaTiempo.setText("Tiempo: 0 s");
 
-        // Quita los paneles de inicio o game over y coloca el escenario en el centro de la ventana
         remove(panelInicio);
         remove(panelGameOver);
         add(escenario, BorderLayout.CENTER);
-        // Pide al layout de la ventana que actualice el tamaño del escenario antes de leer su ancho y alto
         revalidate();
 
-        // Obtiene las dimensiones reales del escenario (por si el usuario redimensionó la ventana en el inicio)
         int anchoActual = escenario.getWidth() > 0 ? escenario.getWidth() : ANCHO;
         int altoActual = escenario.getHeight() > 0 ? escenario.getHeight() : ALTO;
 
-        // Elimina del escenario todos los cuadrados enemigos que hubieran quedado de una partida anterior
+        // Limpiar enemigos anteriores
         for (Enemigo enemigo : enemigos) {
             escenario.remove(enemigo);
         }
-        // Vacía la lista de enemigos en memoria
         enemigos.clear();
 
-        // Coloca al jugador centrado horizontalmente en la parte baja del escenario
+        // Colocar jugador centrado abajo y añadir 1 enemigo inicial
         int jugadorX = Math.max(0, (anchoActual - jugador.getWidth()) / 2);
         int jugadorY = Math.max(0, altoActual - 80);
         jugador.setLocation(jugadorX, jugadorY);
 
-        // Crea el primer enemigo de la partida y lo añade tanto a la lista como al panel visual
         int enemigoX = Math.min(100, Math.max(0, anchoActual - 60));
         int enemigoY = Math.min(80, Math.max(0, altoActual - 60));
         Enemigo enemigoInicial = new Enemigo(enemigoX, enemigoY);
         enemigos.add(enemigoInicial);
         escenario.add(enemigoInicial);
 
-        // Habilita los 4 botones de flecha y solicita repintar la ventana
         activarBotonesMovimiento(true);
         repaint();
 
-        // Pone en marcha el Timer de 20 ms
         temporizador.start();
     }
 
-    // Regresa a la pantalla de inicio y vuelve a permitir redimensionar la ventana
+    /**
+     * Detiene la partida activa, deshabilita los controles de dirección, vuelve a mostrar
+     * la pantalla de bienvenida y habilita de nuevo el redimensionamiento de la ventana.
+     */
     private void mostrarInicio() {
-        temporizador.stop(); // Detiene el reloj por seguridad
-        activarBotonesMovimiento(false); // Desactiva las flechas
+        temporizador.stop();
+        activarBotonesMovimiento(false);
 
-        // Cambia el panel central por panelInicio
         remove(escenario);
         remove(panelGameOver);
         add(panelInicio, BorderLayout.CENTER);
 
-        // En la pantalla de inicio el usuario vuelve a poder cambiar el tamaño de la ventana
+        // En la pantalla de inicio se vuelve a permitir redimensionar
         setResizable(true);
         revalidate();
         repaint();
     }
 
-    // Crea un enemigo nuevo en una posición aleatoria que no choque de entrada con el jugador
+    /**
+     * Genera y añade un nuevo {@link Enemigo} al escenario en una coordenada aleatoria,
+     * realizando hasta 20 intentos para evitar que aparezca directamente sobre el jugador.
+     */
     private void agregarNuevoEnemigo() {
         int anchoEscenario = escenario.getWidth() > 0 ? escenario.getWidth() : ANCHO;
         int altoEscenario = escenario.getHeight() > 0 ? escenario.getHeight() : ALTO;
 
         Enemigo nuevo = new Enemigo(0, 0);
-        // Límite máximo en X e Y para que el cuadrado de 50x50 quede entero dentro del escenario
         int maxX = Math.max(1, anchoEscenario - nuevo.getWidth());
         int maxY = Math.max(1, altoEscenario - nuevo.getHeight());
 
-        // Prueba hasta 20 coordenadas al azar hasta dar con una que no esté encima del jugador
+        // Buscar una posición aleatoria que no aparezca encima del jugador
         for (int intento = 0; intento < 20; intento++) {
             int x = aleatorio.nextInt(maxX);
             int y = aleatorio.nextInt(maxY);
             nuevo.setLocation(x, y);
             if (!nuevo.colisionaCon(jugador)) {
-                break; // Si no toca al jugador, nos quedamos con esta posición
+                break;
             }
         }
 
-        // Guarda el nuevo enemigo en la lista, lo añade al panel y pide repintar el escenario
         enemigos.add(nuevo);
         escenario.add(nuevo);
         escenario.repaint();
     }
 
-    // Este método se ejecuta automáticamente cada 20 ms gracias al Timer
+    /**
+     * Ejecuta un fotograma del bucle principal del juego: mueve todos los enemigos, actualiza el
+     * contador de segundos (añadiendo un enemigo nuevo cada 10 segundos) y comprueba colisiones.
+     */
     private void actualizarJuego() {
-        // 1. Mueve todos los enemigos que haya actualmente en la lista
         for (Enemigo enemigo : enemigos) {
             enemigo.moverAutomaticamente(escenario.getWidth(), escenario.getHeight());
         }
 
-        // 2. Actualiza el reloj: cada 50 llamadas de 20 ms ha pasado 1 segundo (1000 ms)
+        // 50 actualizaciones de 20 ms equivalen a 1 segundo (1000 ms)
         contadorTicks++;
         if (contadorTicks >= 50) {
             contadorTicks = 0;
             segundos++;
             etiquetaTiempo.setText("Tiempo: " + segundos + " s");
 
-            // Si el segundo actual es múltiplo de 10 (10, 20, 30...), añade un enemigo más
+            // Cada 10 segundos aparece un enemigo nuevo
             if (segundos % 10 == 0) {
                 agregarNuevoEnemigo();
             }
         }
 
-        // 3. Comprueba si algún enemigo ha tocado al jugador en este fotograma
         comprobarColisiones();
     }
 
-    // Recorre todos los enemigos y si alguno se solapa con el jugador termina la partida
+    /**
+     * Verifica si algún enemigo activo ha colisionado con el jugador y, en tal caso,
+     * finaliza la partida mostrando la pantalla de derrota.
+     */
     private void comprobarColisiones() {
         for (Enemigo enemigo : enemigos) {
             if (jugador.colisionaCon(enemigo)) {
                 mostrarGameOver();
-                break; // Basta con un choque para terminar la partida
+                break;
             }
         }
     }
 
-    // Detiene la partida y cambia el escenario por la pantalla de Game Over
+    /**
+     * Detiene el temporizador, desactiva los botones de movimiento y reemplaza el escenario
+     * por la pantalla de fin de partida ({@code panelGameOver}).
+     */
     private void mostrarGameOver() {
-        temporizador.stop(); // Congela el movimiento de los enemigos y el contador de tiempo
-        activarBotonesMovimiento(false); // Desactiva los botones de dirección
+        temporizador.stop();
+        activarBotonesMovimiento(false);
 
-        // Quita el escenario y muestra el panel de Game Over en el centro
         remove(escenario);
         add(panelGameOver, BorderLayout.CENTER);
-        revalidate(); // Recalcula el diseño con el nuevo panel
-        repaint();    // Redibuja la ventana para mostrar el texto "GAME OVER"
+        revalidate();
+        repaint();
     }
 
-    // Activa (true) o desactiva (false) los 4 botones de movimiento a la vez
+    /**
+     * Habilita o deshabilita de forma conjunta los cuatro botones direccionales de la cruceta.
+     *
+     * @param activo {@code true} para habilitar los botones de movimiento; {@code false} para deshabilitarlos
+     */
     private void activarBotonesMovimiento(boolean activo) {
         btnIzquierda.setEnabled(activo);
         btnDerecha.setEnabled(activo);
@@ -584,12 +803,14 @@ public class RunAndHide extends JFrame {
         btnAbajo.setEnabled(activo);
     }
 
-    // Punto de entrada del programa Java
+    /**
+     * Punto de entrada de la aplicación. Inicia la ventana principal dentro del hilo de
+     * despacho de eventos de Swing (EDT) mediante {@link SwingUtilities#invokeLater(Runnable)}.
+     *
+     * @param args argumentos de línea de comandos (no utilizados)
+     */
     public static void main(String[] args) {
-        // SwingUtilities.invokeLater garantiza que la ventana se cree y dibuje de forma segura
-        // dentro del hilo de eventos de Swing (Event Dispatch Thread - EDT)
         SwingUtilities.invokeLater(() -> new RunAndHide());
     }
 }
 ```
-

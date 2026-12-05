@@ -5,30 +5,107 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.Random;
 
-// JUEGO PRINCIPAL
+/**
+ * Ventana principal y controlador general del videojuego <strong>Run and Hide</strong> en Java Swing.
+ *
+ * <p>Gestiona la transición entre las tres pantallas centrales ({@code panelInicio}, {@code escenario}
+ * y {@code panelGameOver}), la barra superior de tiempo sobrevivido, la cruceta inferior de botones
+ * direccionales, el bucle de juego mediante un {@link javax.swing.Timer} de 20 ms, la aparición
+ * progresiva de nuevos enemigos cada 10 segundos y la detección de colisiones.</p>
+ *
+ * @author Pablo Casado
+ * @version 1.0
+ * @see Jugador
+ * @see Enemigo
+ * @see Personaje
+ */
 public class RunAndHide extends JFrame {
 
+    /**
+     * Panel de bienvenida que muestra el título del juego y el botón para iniciar la partida.
+     */
     private JPanel panelInicio;
+
+    /**
+     * Panel central de juego con posicionamiento libre ({@code null} layout) donde se mueven
+     * el jugador y los enemigos.
+     */
     private JPanel escenario;
+
+    /**
+     * Panel de fin de partida mostrado al producirse una colisión, con opciones de reinicio o regreso al inicio.
+     */
     private JPanel panelGameOver;
+
+    /**
+     * Instancia del jugador controlada mediante la cruceta de botones.
+     */
     private Jugador jugador;
+
+    /**
+     * Lista dinámica de todos los enemigos activos en la partida actual.
+     */
     private ArrayList<Enemigo> enemigos = new ArrayList<>();
+
+    /**
+     * Etiqueta superior que indica el tiempo de supervivencia acumulado en segundos.
+     */
     private JLabel etiquetaTiempo;
 
+    /**
+     * Botón de control direccional para mover al jugador hacia la izquierda.
+     */
     private JButton btnIzquierda;
+
+    /**
+     * Botón de control direccional para mover al jugador hacia la derecha.
+     */
     private JButton btnDerecha;
+
+    /**
+     * Botón de control direccional para mover al jugador hacia arriba.
+     */
     private JButton btnArriba;
+
+    /**
+     * Botón de control direccional para mover al jugador hacia abajo.
+     */
     private JButton btnAbajo;
 
+    /**
+     * Segundos completos transcurridos durante la partida en curso.
+     */
     private int segundos = 0;
+
+    /**
+     * Contador de ticks del temporizador de 20 ms (cada 50 ticks equivalen a 1 segundo).
+     */
     private int contadorTicks = 0;
 
+    /**
+     * Anchura inicial preferida en píxeles para el área central de la ventana.
+     */
     private final int ANCHO = 600;
+
+    /**
+     * Altura inicial preferida en píxeles para el área central de la ventana.
+     */
     private final int ALTO = 400;
 
+    /**
+     * Generador aleatorio usado para elegir las coordenadas de aparición de nuevos enemigos.
+     */
     private Random aleatorio = new Random();
+
+    /**
+     * Temporizador de Swing que ejecuta {@link #actualizarJuego()} cada 20 milisegundos.
+     */
     private Timer temporizador;
 
+    /**
+     * Construye e inicializa la ventana principal del juego, configurando el diseño general,
+     * las pantallas de inicio y derrota, la barra de tiempo, la cruceta de controles y el temporizador.
+     */
     public RunAndHide() {
         setTitle("Run and Hide");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -100,6 +177,9 @@ public class RunAndHide extends JFrame {
         setVisible(true);
     }
 
+    /**
+     * Construye el panel de bienvenida centrado con el título del juego y el botón de inicio.
+     */
     private void crearPanelInicio() {
         panelInicio = new JPanel();
         panelInicio.setPreferredSize(new Dimension(ANCHO, ALTO));
@@ -127,6 +207,10 @@ public class RunAndHide extends JFrame {
         panelInicio.add(contenido);
     }
 
+    /**
+     * Construye el panel de derrota ({@code GAME OVER}) con los botones para reiniciar la partida
+     * o regresar a la pantalla principal.
+     */
     private void crearPanelGameOver() {
         panelGameOver = new JPanel();
         panelGameOver.setPreferredSize(new Dimension(ANCHO, ALTO));
@@ -161,6 +245,11 @@ public class RunAndHide extends JFrame {
         panelGameOver.add(contenido);
     }
 
+    /**
+     * Prepara e inicia una partida nueva o reiniciada: bloquea el redimensionamiento de la ventana,
+     * reinicia los contadores, sustituye el panel central por el escenario, limpia enemigos previos,
+     * coloca al jugador y al primer enemigo, habilita los controles y arranca el temporizador.
+     */
     private void iniciarPartida() {
         // Durante el juego NO se permite redimensionar la ventana
         setResizable(false);
@@ -200,6 +289,10 @@ public class RunAndHide extends JFrame {
         temporizador.start();
     }
 
+    /**
+     * Detiene la partida activa, deshabilita los controles de dirección, vuelve a mostrar
+     * la pantalla de bienvenida y habilita de nuevo el redimensionamiento de la ventana.
+     */
     private void mostrarInicio() {
         temporizador.stop();
         activarBotonesMovimiento(false);
@@ -214,6 +307,10 @@ public class RunAndHide extends JFrame {
         repaint();
     }
 
+    /**
+     * Genera y añade un nuevo {@link Enemigo} al escenario en una coordenada aleatoria,
+     * realizando hasta 20 intentos para evitar que aparezca directamente sobre el jugador.
+     */
     private void agregarNuevoEnemigo() {
         int anchoEscenario = escenario.getWidth() > 0 ? escenario.getWidth() : ANCHO;
         int altoEscenario = escenario.getHeight() > 0 ? escenario.getHeight() : ALTO;
@@ -237,6 +334,10 @@ public class RunAndHide extends JFrame {
         escenario.repaint();
     }
 
+    /**
+     * Ejecuta un fotograma del bucle principal del juego: mueve todos los enemigos, actualiza el
+     * contador de segundos (añadiendo un enemigo nuevo cada 10 segundos) y comprueba colisiones.
+     */
     private void actualizarJuego() {
         for (Enemigo enemigo : enemigos) {
             enemigo.moverAutomaticamente(escenario.getWidth(), escenario.getHeight());
@@ -258,6 +359,10 @@ public class RunAndHide extends JFrame {
         comprobarColisiones();
     }
 
+    /**
+     * Verifica si algún enemigo activo ha colisionado con el jugador y, en tal caso,
+     * finaliza la partida mostrando la pantalla de derrota.
+     */
     private void comprobarColisiones() {
         for (Enemigo enemigo : enemigos) {
             if (jugador.colisionaCon(enemigo)) {
@@ -267,6 +372,10 @@ public class RunAndHide extends JFrame {
         }
     }
 
+    /**
+     * Detiene el temporizador, desactiva los botones de movimiento y reemplaza el escenario
+     * por la pantalla de fin de partida ({@code panelGameOver}).
+     */
     private void mostrarGameOver() {
         temporizador.stop();
         activarBotonesMovimiento(false);
@@ -277,6 +386,11 @@ public class RunAndHide extends JFrame {
         repaint();
     }
 
+    /**
+     * Habilita o deshabilita de forma conjunta los cuatro botones direccionales de la cruceta.
+     *
+     * @param activo {@code true} para habilitar los botones de movimiento; {@code false} para deshabilitarlos
+     */
     private void activarBotonesMovimiento(boolean activo) {
         btnIzquierda.setEnabled(activo);
         btnDerecha.setEnabled(activo);
@@ -284,6 +398,12 @@ public class RunAndHide extends JFrame {
         btnAbajo.setEnabled(activo);
     }
 
+    /**
+     * Punto de entrada de la aplicación. Inicia la ventana principal dentro del hilo de
+     * despacho de eventos de Swing (EDT) mediante {@link SwingUtilities#invokeLater(Runnable)}.
+     *
+     * @param args argumentos de línea de comandos (no utilizados)
+     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new RunAndHide());
     }
